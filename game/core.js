@@ -8,7 +8,8 @@ const ATG = (() => {
   // ---------- Dữ liệu Hero ----------
   const HEROES = {
     valhein: { name: 'Valhein', title: 'Thợ săn ác quỷ', cost: 4, ready: 3, atk: 3, hp: 4, lane: 'dragon',
-      laneBonus: { atk: 1 }, laneText: '+1/+0',
+      laneBonus: { atk: 1, hp: 1 }, laneText: 'Tăng 1 ATK và 1 HP',
+      passive: 'valhein', passiveText: 'Gây 1 sát thương lên 1 kẻ địch mỗi đầu lượt và giảm 1 tiêu hao cho 1 lá ngẫu nhiên trên tay.',
       readyText: 'Tạo 1 lá Ám Khí (Phù du) trên tay.', readyFx: [{ op: 'create', key: 'amkhi' }], sig: 'sig_valhein' },
     violet: { name: 'Violet', title: 'Nữ xạ thủ', cost: 3, ready: 2, atk: 3, hp: 2, lane: 'dragon',
       laneBonus: { overwhelm: true }, laneText: 'Xuyên phá',
@@ -275,6 +276,21 @@ const ATG = (() => {
       }
       draw(s, p.pid);
     }
+    // Nội tại đầu Round
+    for (const p of s.players) for (const u of unitsOf(s, p.pid)) {
+      if (u.heroId !== 'valhein') continue;
+      const foes = combatUnitsOf(s, 1 - p.pid);
+      if (foes.length) { const t = foes[Math.floor(rng(s) * foes.length)]; t.dmg += 1; log(s, `Nội tại Valhein: 1 sát thương lên ${t.name}.`, 'sig'); }
+      else { P(s, 1 - p.pid).hp -= 1; log(s, `Nội tại Valhein: 1 sát thương lên ${pname(s, 1 - p.pid)}.`, 'sig'); }
+      const pool = p.hand.filter(c => instCost(c) > 0);
+      if (pool.length) { const c = pool[Math.floor(rng(s) * pool.length)]; c.disc = (c.disc || 0) + 1; if (p.pid === 0) log(s, `Nội tại Valhein: ${CARDS[c.key].name} giảm 1 tiêu hao.`, 'sig'); }
+    }
+    cleanup(s);
+  }
+  function instCost(c) {
+    const d = CARDS[c.key];
+    const base = d.type === 'hero' ? HEROES[d.hero].ready : d.cost;
+    return Math.max(0, base - (c.disc || 0));
   }
 
   function endRound(s) {
@@ -406,7 +422,7 @@ const ATG = (() => {
     const c = CARDS[cardObj.key], p = P(s, pid), w = phase(s);
     if (decider(s) !== pid || w === 'block') return false;
     if (c.type === 'hero') return false; // Hero Card dùng qua nút triển khai Ready
-    if (!canPay(p, c.cost, false)) return false;
+    if (!canPay(p, instCost(cardObj), false)) return false;
     if (w === 'combat' && c.speed !== 'fast') return false;
     if (w === 'hunt' && !(c.target || []).includes('objective')) return false;
     if (c.type === 'equip' && !validTargets(s, pid, c).length) return false;
@@ -439,7 +455,7 @@ const ATG = (() => {
     const tax = fresh ? 0 : 2;
     const cost = h.cost + tax;
     const hasCard = p.hand.some(c => c.key === 'hero_' + heroId);
-    const readyCost = hasCard ? h.ready + tax : null;
+    const readyCost = hasCard ? Math.min(...p.hand.filter(c => c.key === 'hero_' + heroId).map(instCost)) + tax : null;
     const slots = isCmdHero ? ['commander'].filter(sl => !p.slots[sl]) : LANES.filter(l => !p.slots[l]);
     return { cost, readyCost, slots, fresh };
   }
@@ -489,7 +505,7 @@ const ATG = (() => {
       const u = addUnit(s, pid, { heroId: a.hero, name: h.name, atk: h.atk, hp: h.hp }, a.slot);
       log(s, `${p.name} triển khai ${h.name} ở ${SLOT_NAME[a.slot]}${a.ready ? ' (READY)' : ''} — ${cost} Mana${opt.fresh ? '' : ' (respawn +2)'}.`, pid === 0 ? 'me' : 'foe');
       if (a.ready) {
-        const i = p.hand.findIndex(c => c.key === 'hero_' + a.hero); p.hand.splice(i, 1);
+        const cands = p.hand.filter(c => c.key === 'hero_' + a.hero).sort((x, y) => instCost(x) - instCost(y)); p.hand.splice(p.hand.indexOf(cands[0]), 1);
         log(s, `Ready Bonus: ${h.readyText}`, 'sig');
         applyFx(s, pid, h.readyFx, null, u.uid);
       }
@@ -506,7 +522,7 @@ const ATG = (() => {
       const vt = validTargets(s, pid, c);
       if ((c.target || []).length && !vt.some(t => sameT(t, a.target))) return fail('Mục tiêu không hợp lệ');
       if (w === 'hunt' && (!a.target || a.target.k !== 'o')) return fail('Trong Giai đoạn Săn chỉ nhắm Mục tiêu lớn');
-      pay(p, c.cost, false);
+      pay(p, instCost(cardObj), false);
       p.hand.splice(idx, 1);
       log(s, `${p.name} dùng ${c.name}${describeTarget(s, a.target)}.`, pid === 0 ? 'me' : 'foe');
       if (c.type === 'equip') {
@@ -642,7 +658,7 @@ const ATG = (() => {
   }
 
   return { LANES, SLOT_NAME, HEROES, CARDS, MINIONS, MAX_ATTACKERS, START_HP,
-    newGame, act, stat, decider, phase, validTargets, sameT, canPlayCard, canUseCmd, deployOptions, cardCost,
+    newGame, act, stat, instCost, decider, phase, validTargets, sameT, canPlayCard, canUseCmd, deployOptions, cardCost,
     unitsOf, combatUnitsOf, canAttack, heroOnField, commanderActive, canEquip };
 })();
 if (typeof module !== 'undefined') module.exports = ATG;
