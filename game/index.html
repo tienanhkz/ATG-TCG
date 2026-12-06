@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ATG TCG — Bản chơi thử</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Cinzel:wght@700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app"></div>
+<dialog id="rules">
+  <h2>Luật bản chơi thử (theo tài liệu v0.1)</h2>
+  <ul>
+    <li><b>Thắng:</b> đưa HP đối thủ từ 35 về 0.</li>
+    <li><b>Mana</b> bắt đầu 4, +1 mỗi Round đến 9. Mana thường không dùng hết sẽ thành <b>Mana tạm thời</b> (tối đa 5) — chỉ dùng cho lá bài/Commander Effect, không dùng để triển khai Hero.</li>
+    <li><b>Hero Roster:</b> 8 Field Hero + 1 Commander, luôn triển khai được từ bảng Roster. Có Hero Card trên tay ⇒ triển khai <b>READY</b>: rẻ hơn và nhận Ready Bonus. Hero đã trên sân ⇒ Hero Card rút được biến thành <b>Signature Skill</b>.</li>
+    <li><b>Respawn:</b> còn bản sao chưa dùng trong Roster ⇒ giá gốc; hết ⇒ giá +2. Commander bị hạ chỉ được gọi lại từ Round sau.</li>
+    <li><b>Lane Bonus:</b> Hero đặt đúng lane sở trường nhận thêm chỉ số/Xuyên phá. Lane không khóa việc chặn.</li>
+    <li><b>Commander</b> ở ô Commander không đánh/chặn, mở Commander Deck (tối đa 2 lần/Round). Ultimate của Alice giảm 1 Mana mỗi Round, 14 → 7.</li>
+    <li><b>Nhịp lượt kiểu LoR:</b> mỗi hành động chuyển quyền cho đối thủ. Hai bên Pass liên tiếp ⇒ hết Round. Attack Token luân phiên: Round lẻ bạn, Round chẵn máy.</li>
+    <li><b>Tấn công:</b> tối đa 6 đơn vị → đối thủ chọn chặn → cửa sổ phản ứng (chỉ lá Fast) → giao tranh. Không bị chặn ⇒ đánh thẳng Player. <b>Xuyên phá</b> đẩy sát thương dư vào Player.</li>
+    <li><b>Săn Mục Tiêu</b> (1 lần/Round, không tốn Attack Token): chọn 1 Hero, cộng Công của nó vào tiến độ riêng của bạn. Trong lúc săn có thể dùng lá nhắm Mục tiêu lớn. Hero đi săn không được tấn công Round đó nhưng vẫn chặn được. Cuối Round, ai đạt ngưỡng (cao hơn) nhận thưởng. Mục tiêu đổi ở Round 1, 4, 8.</li>
+    <li><b>Infinity:</b> 1 ô; chơi Infinity mới sẽ thay cái cũ. <b>Phù du:</b> lá tạo tạm, hết Round thì tan. <b>Trang bị:</b> tối đa 2/Hero, tối đa 1 Huyền thoại.</li>
+    <li>Cuối mỗi Round mọi đơn vị hồi đầy máu (kiểu LoR).</li>
+  </ul>
+  <p class="muted">Thao tác: bấm Hero trong Roster để triển khai · bấm lá trên tay để dùng · rê chuột lên bất kỳ lá/đơn vị nào để xem phóng to.</p>
+  <form method="dialog"><button class="btn gold">Đã hiểu</button></form>
+</dialog>
+<script src="core.js"></script>
+<script src="ai.js"></script>
+<script src="ui.js"></script>
+</body>
+</html>
