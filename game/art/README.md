@@ -1,7 +1,6 @@
-# Art cho lá bài
+# Art tướng
 
-Thả ảnh vào thư mục này, đặt tên theo id, định dạng `.jpg`:
+Ảnh `<id>.jpg` (600x840, dọc 5:7) cắt từ splash trong `E:\Gemini\ATG-Repository\heroes\splashes`.
+Đây là splash chính thức của Liên Quân/AoV, chỉ dùng cho bản chơi thử nội bộ; phát hành công khai cần art riêng.
 
-valhein, violet, butterfly, zephys, tulen, lauriel, thane, arthur, alice, caesar2, caesar3, kong
-
-Ví dụ `valhein.jpg`. Ảnh dọc tỉ lệ khoảng 5:7 là đẹp nhất (khuôn mặt nằm ở 1/3 trên). Lá Signature tự dùng art của Hero tương ứng. Chưa có ảnh thì lá hiện nền màu theo tướng.
+Chưa có art (dùng nền gradient): caesar2, caesar3, kong.
